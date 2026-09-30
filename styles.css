@@ -360,6 +360,7 @@ section { padding: 4.5rem 0; }
   font-weight: 600;
   font-size: 0.98rem;
 }
+a.store-badge, a.store-badge:hover, a.store-badge:focus-visible { color: #fff; text-decoration: none; outline-color: var(--accent-deep); outline-offset: 3px; }
 
 .button {
   display: inline-block;
