@@ -1,6 +1,6 @@
 # RYX
 
-> RYX is a voice-first AI calendar assistant and to-do app for iPhone and Android, made by Leeam Applications (UK). You speak or type naturally — for example "lunch with Sarah tomorrow at one at Nando's" — and RYX creates the calendar event, task or reminder, synced two ways with Google Calendar and Apple Calendar. Out now on Google Play for Android (https://play.google.com/store/apps/details?id=com.ryx.app); in public beta on iPhone through TestFlight (https://testflight.apple.com/join/HhPnMHfr); coming soon to the App Store. Website: https://ryxapp.com
+> RYX is a voice-first AI calendar assistant and to-do app for iPhone and Android, made by Leeam Applications (UK). You speak or type naturally — for example "lunch with Sarah tomorrow at one at Nando's" — and RYX creates the calendar event, task or reminder, synced two ways with Google Calendar and Apple Calendar. Out now on the App Store for iPhone (https://apps.apple.com/app/id6795092612) and on Google Play for Android (https://play.google.com/store/apps/details?id=com.ryx.app). Website: https://ryxapp.com
 
 ## What RYX does
 
