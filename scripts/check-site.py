@@ -11,7 +11,10 @@ Standard library only. The last line reads PASS or FAIL with the number of check
 4. Every internal link (href starting with /) points to a file that exists.
 5. Every .woff2 under fonts is used by styles.css, and every font url in
    styles.css exists.
+6. The two email logos under images/email exist, are PNG files with the
+   agreed SHA-256 values, and are not used by any page (they are for emails only).
 """
+import hashlib
 import os
 import re
 import subprocess
@@ -24,6 +27,13 @@ TEXT_EXT = (".html", ".txt", ".xml", ".css", ".md", ".json")
 EM_DASH = "\u2014"
 EM_DASH_ENTITIES = ("&mdash;", "&#8212;", "&#x2014;")
 OWN_HOSTS = ("ryxapp.com", "www.ryxapp.com")
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+EMAIL_LOGOS = {
+    "images/email/ryx-email-logo.png":
+        "e3c480da9faf715ba97c49cf6225d2ce0ee0d6478f9f57804c13fcb64428dd71",
+    "images/email/leeam-email-logo.png":
+        "64d07908450eae22dcea14b96c47fe2fecef9560b0e91fd33361ed5c9deb55fa",
+}
 
 checks = 0
 failures = []
@@ -176,6 +186,23 @@ def main():
     used = {os.path.basename(urlsplit(u).path) for u in font_urls}
     for n in font_files:
         check(n in used, "font: fonts/%s is not used by styles.css" % n)
+
+    # 6. The two email logos.
+    for path, want in EMAIL_LOGOS.items():
+        full = os.path.join(ROOT, path)
+        exists = os.path.isfile(full)
+        check(exists, "email logo: %s does not exist" % path)
+        data = b""
+        if exists:
+            with open(full, "rb") as fh:
+                data = fh.read()
+        check(exists and data.startswith(PNG_SIGNATURE),
+              "email logo: %s does not start with the PNG signature" % path)
+        got = hashlib.sha256(data).hexdigest() if exists else "missing"
+        check(got == want, "email logo: %s has SHA-256 %s, expected %s" % (path, got, want))
+        name = os.path.basename(path)
+        users = [f for f in text_files if name in read(f)]
+        check(not users, "email logo: %s is referenced by %s" % (path, ", ".join(users)))
 
     for m in failures:
         print("FAIL  " + m)
