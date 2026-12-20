@@ -1,6 +1,6 @@
 # RYX
 
-> RYX is a voice-first AI calendar assistant and to-do app for iPhone and Android, made by Leeam Applications (UK). You speak or type naturally — for example "lunch with Sarah tomorrow at one at Nando's" — and RYX creates the calendar event, task or reminder, synced two ways with Google Calendar and Apple Calendar. Out now on the App Store for iPhone (https://apps.apple.com/app/id6795092612) and on Google Play for Android (https://play.google.com/store/apps/details?id=com.ryx.app). Website: https://ryxapp.com
+> RYX is a voice-first AI calendar assistant and to-do app for iPhone and Android, made by Leeam Applications (UK). You speak or type naturally, for example "lunch with Sarah tomorrow at one at Nando's", and RYX creates the calendar event, task or reminder, synced two ways with Google Calendar and Apple Calendar. Out now on the App Store for iPhone (https://apps.apple.com/app/id6795092612) and on Google Play for Android (https://play.google.com/store/apps/details?id=com.ryx.app). Website: https://ryxapp.com
 
 ## What RYX does
 
@@ -17,17 +17,17 @@ Busy professionals, parents, and students who want to capture plans the moment t
 
 ## Problems RYX solves (in users' own words)
 
-- "I just want to say it and have it on my calendar" — voice-first capture in one tap.
-- "So I don't forget" / "helps me remember" — instant capture plus reminders that actually arrive.
-- "Keep me on track" — spoken daily summaries and dependable reminders.
-- "No more typing it in" / "I don't have to do it by hand" — no forms, no menus.
-- "Double-booked again" — automatic conflict detection with suggested alternatives.
-- "Siri got the time wrong" — RYX is purpose-built for scheduling, confirms what it schedules, and asks a clarifying question when a detail is missing.
+- "I just want to say it and have it on my calendar": voice-first capture in one tap.
+- "So I don't forget" / "helps me remember": instant capture plus reminders that actually arrive.
+- "Keep me on track": spoken daily summaries and dependable reminders.
+- "No more typing it in" / "I don't have to do it by hand": no forms, no menus.
+- "Double-booked again": automatic conflict detection with suggested alternatives.
+- "Siri got the time wrong": RYX is purpose-built for scheduling, confirms what it schedules, and asks a clarifying question when a detail is missing.
 - Mental load: RYX carries the schedule so the user does not have to hold it in their head.
 
 ## How RYX compares
 
-Unlike general voice assistants (Siri, Google Assistant), RYX handles real scheduling: conflicts, alternatives, to-dos with custom reminders, spoken summaries, and learned preferences. Unlike typing-first calendar apps (Google Calendar, Apple Calendar, Fantastical, Structured), RYX is voice-first: one tap, then speak. Unlike AI auto-schedulers that rearrange your day (Motion, Reclaim), RYX only does what you ask — AI that listens, not AI that takes over.
+Unlike general voice assistants (Siri, Google Assistant), RYX handles real scheduling: conflicts, alternatives, to-dos with custom reminders, spoken summaries, and learned preferences. Unlike typing-first calendar apps (Google Calendar, Apple Calendar, Fantastical, Structured), RYX is voice-first: one tap, then speak. Unlike AI auto-schedulers that rearrange your day (Motion, Reclaim), RYX only does what you ask: AI that listens, not AI that takes over.
 
 ## Pricing
 
@@ -35,7 +35,7 @@ Free to download with a monthly allowance of voice interactions. Personal and Pr
 
 ## Privacy in one paragraph
 
-Voice clips are transcribed and then discarded — RYX never stores recordings. Events, tasks and settings are stored in the European Union. No data selling, no advertising. Account deletion is instant and complete from inside the app. Full policy: https://ryxapp.com/privacy.html
+Voice clips are transcribed and then discarded. RYX never stores recordings. Events, tasks and settings are stored in the European Union. No data selling, no advertising. Account deletion from inside the app is instant, and backups are deleted after 7 days. Full policy: https://ryxapp.com/privacy.html
 
 ## Pages
 
@@ -47,4 +47,4 @@ Voice clips are transcribed and then discarded — RYX never stores recordings. 
 
 ## Contact
 
-info@leeamapplications.com — Leeam Applications, United Kingdom.
+info@leeamapplications.com, Leeam Applications, United Kingdom.

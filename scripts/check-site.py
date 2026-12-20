@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""Permanent checks for the ryxapp.com site.
+
+Run from the repository root:  python3 scripts/check-site.py
+Standard library only. The last line reads PASS or FAIL with the number of checks.
+
+1. No em dash in any tracked text file, as the character or as an HTML entity.
+2. No page loads anything from another site (stylesheets, preconnects,
+   scripts, images, @import or url() in CSS). Ordinary links are fine.
+3. Every page has html lang en-GB, exactly one h1 and a non-empty title.
+4. Every internal link (href starting with /) points to a file that exists.
+5. Every .woff2 under fonts is used by styles.css, and every font url in
+   styles.css exists.
+"""
+import os
+import re
+import subprocess
+import sys
+from html.parser import HTMLParser
+from urllib.parse import urlsplit
+
+ROOT = os.getcwd()
+TEXT_EXT = (".html", ".txt", ".xml", ".css", ".md", ".json")
+EM_DASH = "\u2014"
+EM_DASH_ENTITIES = ("&mdash;", "&#8212;", "&#x2014;")
+OWN_HOSTS = ("ryxapp.com", "www.ryxapp.com")
+
+checks = 0
+failures = []
+
+
+def check(ok, message):
+    global checks
+    checks += 1
+    if not ok:
+        failures.append(message)
+
+
+def list_files():
+    try:
+        out = subprocess.run(
+            ["git", "ls-files", "--cached", "--others", "--exclude-standard"],
+            cwd=ROOT, capture_output=True, text=True, check=True).stdout
+        files = [f for f in out.splitlines() if f and os.path.exists(os.path.join(ROOT, f))]
+        if files:
+            return sorted(set(files))
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    found = []
+    for base, dirs, names in os.walk(ROOT):
+        dirs[:] = [d for d in dirs if not d.startswith(".") and d != "node_modules"]
+        for n in names:
+            found.append(os.path.relpath(os.path.join(base, n), ROOT))
+    return sorted(found)
+
+
+def read(path):
+    with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
+        return fh.read()
+
+
+def is_external(url):
+    url = url.strip()
+    if url.startswith("//"):
+        url = "https:" + url
+    parts = urlsplit(url)
+    if parts.scheme in ("http", "https"):
+        return parts.hostname not in OWN_HOSTS
+    return parts.scheme not in ("", "data")
+
+
+class PageParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.lang = None
+        self.h1 = 0
+        self.in_title = False
+        self.title = ""
+        self.loads = []
+        self.hrefs = []
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "html":
+            self.lang = a.get("lang")
+        elif tag == "h1":
+            self.h1 += 1
+        elif tag == "title":
+            self.in_title = True
+        if tag == "link":
+            rel = (a.get("rel") or "").lower().split()
+            if any(r in rel for r in ("stylesheet", "preconnect", "preload", "dns-prefetch", "modulepreload", "icon", "apple-touch-icon", "manifest")):
+                self.loads.append(("link " + " ".join(rel), a.get("href") or ""))
+        if tag in ("script", "img", "iframe", "audio", "video", "source", "embed") and a.get("src"):
+            self.loads.append((tag + " src", a.get("src")))
+        if tag == "img" and a.get("srcset"):
+            for part in a["srcset"].split(","):
+                if part.strip():
+                    self.loads.append(("img srcset", part.strip().split()[0]))
+        if a.get("style") and "url(" in a["style"]:
+            for u in re.findall(r"url\(\s*['\"]?([^'\")]+)", a["style"]):
+                self.loads.append(("style url", u))
+        if a.get("href") is not None and tag in ("a", "link", "area"):
+            self.hrefs.append(a["href"])
+
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self.in_title = False
+
+    def handle_data(self, data):
+        if self.in_title:
+            self.title += data
+
+
+def internal_target(href):
+    path = urlsplit(href).path
+    if path == "" or path.endswith("/"):
+        path = path + "index.html"
+    return path.lstrip("/")
+
+
+def main():
+    files = list_files()
+    text_files = [f for f in files if f.lower().endswith(TEXT_EXT)]
+    pages = [f for f in files if f.lower().endswith(".html")]
+
+    # 1. No em dash anywhere.
+    for f in text_files:
+        t = read(f)
+        n = t.count(EM_DASH) + sum(t.lower().count(e) for e in EM_DASH_ENTITIES)
+        check(n == 0, "em dash: %s has %d" % (f, n))
+
+    # 2. Nothing loaded from another site.
+    for f in pages:
+        p = PageParser()
+        p.feed(read(f))
+        bad = [kind + " " + url for kind, url in p.loads if is_external(url)]
+        check(not bad, "outside load: %s loads %s" % (f, "; ".join(bad)))
+        # inline style blocks
+        styles = re.findall(r"<style[^>]*>(.*?)</style>", read(f), re.S | re.I)
+        css_urls = []
+        for s in styles:
+            css_urls += re.findall(r"@import\s+(?:url\()?\s*['\"]?([^'\")\s;]+)", s)
+            css_urls += re.findall(r"url\(\s*['\"]?([^'\")]+)", s)
+        bad = [u for u in css_urls if is_external(u)]
+        check(not bad, "outside load: %s inline style uses %s" % (f, "; ".join(bad)))
+    for f in [x for x in files if x.lower().endswith(".css")]:
+        t = read(f)
+        urls = re.findall(r"@import\s+(?:url\()?\s*['\"]?([^'\")\s;]+)", t)
+        urls += re.findall(r"url\(\s*['\"]?([^'\")]+)", t)
+        bad = [u for u in urls if is_external(u)]
+        check(not bad, "outside load: %s uses %s" % (f, "; ".join(bad)))
+
+    # 3 and 4. Page basics and internal links.
+    for f in pages:
+        p = PageParser()
+        p.feed(read(f))
+        check(p.lang == "en-GB", "lang: %s has lang %r" % (f, p.lang))
+        check(p.h1 == 1, "h1: %s has %d h1 elements" % (f, p.h1))
+        check(p.title.strip() != "", "title: %s has an empty title" % f)
+        for href in p.hrefs:
+            if href.startswith("/") and not href.startswith("//"):
+                target = internal_target(href)
+                check(os.path.isfile(os.path.join(ROOT, target)),
+                      "internal link: %s links to %s, but %s does not exist" % (f, href, target))
+
+    # 5. Fonts.
+    css = read("styles.css") if os.path.exists(os.path.join(ROOT, "styles.css")) else ""
+    font_urls = re.findall(r"url\(\s*['\"]?([^'\")]+\.woff2?)['\"]?\s*\)", css)
+    for u in font_urls:
+        target = internal_target(u) if u.startswith("/") else u
+        check(os.path.isfile(os.path.join(ROOT, target)), "font: styles.css uses %s, which does not exist" % u)
+    font_files = []
+    if os.path.isdir(os.path.join(ROOT, "fonts")):
+        font_files = sorted(n for n in os.listdir(os.path.join(ROOT, "fonts")) if n.lower().endswith(".woff2"))
+    used = {os.path.basename(urlsplit(u).path) for u in font_urls}
+    for n in font_files:
+        check(n in used, "font: fonts/%s is not used by styles.css" % n)
+
+    for m in failures:
+        print("FAIL  " + m)
+    if failures:
+        print("FAIL: %d of %d checks failed" % (len(failures), checks))
+        return 1
+    print("PASS: %d checks" % checks)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
