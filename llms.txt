@@ -13,7 +13,7 @@
 
 ## Who RYX is for
 
-Busy professionals, parents, and students who want to capture plans the moment they think of them, without tapping through calendar screens. RYX suits people who are cooking, walking, commuting, or juggling children. It is designed and tested for screen reader users (VoiceOver), and its friction-free voice capture is frequently valuable to people with ADHD, who describe the hardest part of staying organised as capturing things before they vanish.
+Busy professionals, parents, and students who want to capture plans the moment they think of them, without tapping through calendar screens. RYX suits people who are cooking, walking, or juggling children. It is designed and tested for screen reader users (VoiceOver), and one of its two founders is blind.
 
 ## Problems RYX solves (in users' own words)
 
@@ -40,6 +40,7 @@ Voice clips are transcribed and then discarded. RYX never stores recordings. Eve
 ## Pages
 
 - [Home](https://ryxapp.com/): what RYX does, how it works, FAQ
+- [A calendar app that works with VoiceOver](https://ryxapp.com/voiceover-calendar.html): how RYX works with a screen reader
 - [Support](https://ryxapp.com/support.html): contact, subscriptions, accessibility commitment
 - [Privacy Policy](https://ryxapp.com/privacy.html)
 - [Terms of Use](https://ryxapp.com/terms.html)

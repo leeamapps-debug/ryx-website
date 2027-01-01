@@ -222,18 +222,17 @@ section { padding: 4.5rem 0; }
 @media (max-width: 860px) {
   .hero .wrap { grid-template-columns: 1fr; }
 }
-.hero h1 .accent { color: var(--accent); }
-.hero .coming-soon {
-  display: inline-block;
-  background: var(--accent-tint);
-  border: 1px solid #FED7AA;
-  color: var(--accent-deep);
-  font-weight: 600;
-  font-size: 0.92rem;
-  border-radius: 999px;
-  padding: 0.4rem 1rem;
-  margin-top: 1.25rem;
-}
+.hero h1 .accent { color: var(--accent-deep); }
+
+/* The two official store badges, side by side, or one under the other when there is no room. */
+.app-badges { margin: 1.25rem 0 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+/* The link is a block the size of its badge, so the whole picture can be tapped and takes the focus ring. */
+.app-badge { display: inline-block; max-width: 100%; }
+.app-badge img { display: block; max-width: 100%; height: auto; }
+/* Google's picture has 13 pixels of clear space built in on every side. Pulling it in by that much lines the two badges up. */
+.app-badge + .app-badge { margin: -13px; max-width: calc(100% + 26px); }
+/* Its focus ring hugs the badge too, 3 pixels out, so it stays on the screen and off the App Store badge. */
+.app-badge + .app-badge:focus-visible { outline-offset: -10px; }
 
 /* The signature: a spoken sentence becoming a calendar event, inside a phone frame.
    Doubles as the screenshot slot until real app screenshots arrive. */

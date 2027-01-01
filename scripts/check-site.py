@@ -13,8 +13,18 @@ Standard library only. The last line reads PASS or FAIL with the number of check
    styles.css exists.
 6. The two email logos under images/email exist, are PNG files with the
    agreed SHA-256 values, and are not used by any page (they are for emails only).
+7. Apple's Smart App Banner tag, with the right app number, is on the home
+   page and the VoiceOver page, once each, and on no other page.
+8. Both store badges are on those two pages, once each, App Store first, with
+   the right link, picture and alt text, opening in the same tab.
+9. The JSON-LD on every page parses, and its questions are the visible ones,
+   in the same order.
+10. The VoiceOver page is in the sitemap.
+11. None of the words ADHD, hands-free or driving is on the home page, the
+    VoiceOver page or in llms.txt.
 """
 import hashlib
+import json
 import os
 import re
 import subprocess
@@ -34,6 +44,17 @@ EMAIL_LOGOS = {
     "images/email/leeam-email-logo.png":
         "64d07908450eae22dcea14b96c47fe2fecef9560b0e91fd33361ed5c9deb55fa",
 }
+VOICEOVER_PAGE = "voiceover-calendar.html"
+STORE_PAGES = ("index.html", VOICEOVER_PAGE)
+APP_BANNER = "app-id=6795092612"
+# The link, the picture and the alt text of each badge, in the order shown.
+BADGES = [
+    ("https://apps.apple.com/app/id6795092612",
+     "/images/badges/app-store-badge.svg", "Download on the App Store"),
+    ("https://play.google.com/store/apps/details?id=com.ryx.app",
+     "/images/badges/google-play-badge.png", "Get it on Google Play"),
+]
+BANNED_WORDS = ("ADHD", "hands-free", "driving")
 
 checks = 0
 failures = []
@@ -122,6 +143,62 @@ class PageParser(HTMLParser):
             self.title += data
 
 
+class StoreParser(HTMLParser):
+    """The app banner tags, the linked badges, the JSON-LD and the questions."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.banners = []
+        self.badges = []
+        self.targets = []
+        self.json_ld = []
+        self.questions = []
+        self.link = None
+        self.in_json = False
+        self.in_summary = False
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "meta" and (a.get("name") or "").lower() == "apple-itunes-app":
+            self.banners.append(a.get("content"))
+        elif tag == "a":
+            self.link = a
+        elif tag == "img" and "/badges/" in (a.get("src") or ""):
+            link = self.link or {}
+            self.badges.append((link.get("href"), a.get("src"), a.get("alt")))
+            self.targets.append(link.get("target"))
+        elif tag == "script" and a.get("type") == "application/ld+json":
+            self.in_json = True
+            self.json_ld.append("")
+        elif tag == "summary":
+            self.in_summary = True
+            self.questions.append("")
+
+    def handle_endtag(self, tag):
+        if tag == "a":
+            self.link = None
+        elif tag == "script":
+            self.in_json = False
+        elif tag == "summary":
+            self.in_summary = False
+
+    def handle_data(self, data):
+        if self.in_json:
+            self.json_ld[-1] += data
+        elif self.in_summary:
+            self.questions[-1] += data
+
+
+def json_questions(node):
+    """Every question name in the JSON-LD, in order."""
+    if isinstance(node, list):
+        return [q for n in node for q in json_questions(n)]
+    if not isinstance(node, dict):
+        return []
+    own = [node.get("name")] if node.get("@type") == "Question" else []
+    return own + [q for n in node.values() for q in json_questions(n)]
+
+
 def internal_target(href):
     path = urlsplit(href).path
     if path == "" or path.endswith("/"):
@@ -203,6 +280,39 @@ def main():
         name = os.path.basename(path)
         users = [f for f in text_files if name in read(f)]
         check(not users, "email logo: %s is referenced by %s" % (path, ", ".join(users)))
+
+    # 7, 8 and 9. The app banner, the store badges and the JSON-LD.
+    for f in sorted(set(pages) | set(STORE_PAGES)):
+        p = StoreParser()
+        if f in pages:
+            p.feed(read(f))
+        want = [APP_BANNER] if f in STORE_PAGES else []
+        check(p.banners == want, "app banner: %s has %r, expected %r" % (f, p.banners, want))
+        if f in STORE_PAGES:
+            check(p.badges == BADGES, "store badges: %s has %r" % (f, p.badges))
+            check(p.badges and not any(p.targets), "store badges: %s has none, or one opens a new tab" % f)
+        try:
+            data = [json.loads(block) for block in p.json_ld]
+            check(True, "")
+        except ValueError as err:
+            data = []
+            check(False, "JSON-LD: %s does not parse: %s" % (f, err))
+        check(json_questions(data) == [q.strip() for q in p.questions],
+              "JSON-LD: the questions in %s are not the visible ones" % f)
+    for _, src, _ in BADGES:
+        check(os.path.isfile(os.path.join(ROOT, src.lstrip("/"))), "store badges: %s does not exist" % src)
+
+    # 10. The VoiceOver page is in the sitemap.
+    sitemap = read("sitemap.xml") if "sitemap.xml" in files else ""
+    check(sitemap.count("<loc>https://ryxapp.com/%s</loc>" % VOICEOVER_PAGE) == 1,
+          "sitemap: %s is not listed once" % VOICEOVER_PAGE)
+
+    # 11. Words our marketing rules keep off these pages.
+    for f in STORE_PAGES + ("llms.txt",):
+        t = read(f).lower() if f in files else None
+        for w in BANNED_WORDS:
+            check(t is not None and w.lower() not in t,
+                  "word: %s %s" % (f, "does not exist" if t is None else "says " + w))
 
     for m in failures:
         print("FAIL  " + m)
